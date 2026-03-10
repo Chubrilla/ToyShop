@@ -1,0 +1,121 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин Игрушек - Главная</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-store"></i> Магазин Игрушек
+            </a>
+            <div class="nav-links">
+                <a href="/toys/index.html"><i class="fas fa-robot"></i> Игрушки</a>
+                <a href="/clients/index.html"><i class="fas fa-users"></i> Клиенты</a>
+                <a href="/orders/index.html"><i class="fas fa-shopping-cart"></i> Заказы</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="container">
+        <div class="hero">
+            <h1>Добро пожаловать в Магазин Игрушек!</h1>
+            <p class="mb-3">Управляйте вашими игрушками, клиентами и заказами в одной системе</p>
+        </div>
+
+        <div class="feature-cards">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>Игрушки</h3>
+                <p>Управление каталогом игрушек, добавление новых товаров, отслеживание остатков на складе</p>
+                <a href="/toys/index.html" class="btn btn-primary mt-3">
+                    Перейти к игрушкам
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Клиенты</h3>
+                <p>База данных клиентов, управление контактной информацией, история заказов</p>
+                <a href="/clients/index.html" class="btn btn-primary mt-3">
+                    Перейти к клиентам
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <h3>Заказы</h3>
+                <p>Создание и управление заказами, отслеживание статусов, обработка поставок</p>
+                <a href="/orders/index.html" class="btn btn-primary mt-3">
+                    Перейти к заказам
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Быстрые действия</h2>
+            <div class="d-flex gap-2">
+                <a href="/toys/create.html" class="btn btn-success">
+                    <i class="fas fa-plus"></i> Добавить игрушку
+                </a>
+                <a href="/clients/create.html" class="btn btn-success">
+                    <i class="fas fa-user-plus"></i> Добавить клиента
+                </a>
+                <a href="/orders/create.html" class="btn btn-success">
+                    <i class="fas fa-cart-plus"></i> Создать заказ
+                </a>
+            </div>
+        </div>
+
+        <!-- Статистика -->
+        <div class="card mt-3">
+            <h2>Статистика системы</h2>
+            <div class="grid grid-3">
+                <div class="text-center">
+                    <h3 id="toysCount">0</h3>
+                    <p>Игрушек в каталоге</p>
+                </div>
+                <div class="text-center">
+                    <h3 id="clientsCount">0</h3>
+                    <p>Зарегистрированных клиентов</p>
+                </div>
+                <div class="text-center">
+                    <h3 id="ordersCount">0</h3>
+                    <p>Всего заказов</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>// Загрузка статистики
+        async function loadStats() {
+            try {
+                const [toys, clients, orders] = await Promise.all([
+                    fetch('http://localhost:5000/api/toys').then(r => r.json()),
+                    fetch('http://localhost:5000/api/clients').then(r => r.json()),
+                    fetch('http://localhost:5000/api/orders').then(r => r.json())
+                ]);
+
+                document.getElementById('toysCount').textContent = toys.length;
+                document.getElementById('clientsCount').textContent = clients.length;
+                document.getElementById('ordersCount').textContent = orders.length;
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+            }
+        }
+
+        loadStats();</script>
+</body>
+</html>

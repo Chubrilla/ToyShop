@@ -1,0 +1,97 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Редактировать клиента</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <a href="../index.html">Главная</a>
+            <a href="../toys/index.html">Игрушки</a>
+            <a href="index.html">Клиенты</a>
+            <a href="../orders/index.html">Заказы</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Редактировать клиента</h1>
+
+        <div class="card">
+            <form id="clientForm">
+                <div>
+                    <label>Имя:</label>
+                    <input type="text" id="firstName" required>
+                </div>
+
+                <div>
+                    <label>Фамилия:</label>
+                    <input type="text" id="lastName" required>
+                </div>
+
+                <div>
+                    <label>Email:</label>
+                    <input type="email" id="email" required>
+                </div>
+
+                <div>
+                    <label>Телефон:</label>
+                    <input type="tel" id="phone" required>
+                </div>
+
+                <div>
+                    <label>Адрес:</label>
+                    <textarea id="address" rows="3"></textarea>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit">Сохранить</button>
+                    <a href="index.html" class="btn">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>const urlParams = new URLSearchParams(window.location.search);
+        const clientId = urlParams.get('id');
+
+        async function loadClient() {
+            const response = await fetch(`http://localhost:5000/api/clients/${clientId}`);
+            const client = await response.json();
+
+            document.getElementById('firstName').value = client.firstName;
+            document.getElementById('lastName').value = client.lastName;
+            document.getElementById('email').value = client.email;
+            document.getElementById('phone').value = client.phone;
+            document.getElementById('address').value = client.address;
+        }
+
+        document.getElementById('clientForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const updatedClient = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value
+            };
+
+            try {
+                await fetch(`http://localhost:5000/api/clients/${clientId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedClient)
+                });
+
+                alert('Изменения сохранены!');
+                window.location.href = 'index.html';
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+            }
+        });
+
+        loadClient();</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин Игрушек - Создать заказ</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-store"></i> Магазин Игрушек
+            </a>
+            <div class="nav-links">
+                <a href="../toys/index.html"><i class="fas fa-robot"></i> Игрушки</a>
+                <a href="../clients/index.html"><i class="fas fa-users"></i> Клиенты</a>
+                <a href="index.html"><i class="fas fa-shopping-cart"></i> Заказы</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-cart-plus"></i> Создать новый заказ</h1>
+            <a href="index.html" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Назад
+            </a>
+        </div>
+
+        <div class="card">
+            <form id="createOrderForm">
+                <div class="form-group">
+                    <label for="clientId">Клиент</label>
+                    <select id="clientId" required>
+                        <option value="">Выберите клиента</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="toyId">Игрушка</label>
+                    <select id="toyId" required>
+                        <option value="">Выберите игрушку</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantity">Количество</label>
+                    <input type="number" id="quantity" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Создать заказ
+                    </button>
+                    <a href="index.html" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>async function loadData() {
+            try {
+                // Загружаем клиентов и игрушки
+                const [clients, toys] = await Promise.all([
+                    fetch('http://localhost:5000/api/clients').then(r => r.json()),
+                    fetch('http://localhost:5000/api/toys').then(r => r.json())
+                ]);
+
+                // Заполняем список клиентов
+                const clientSelect = document.getElementById('clientId');
+                clients.forEach(client => {
+                    const option = document.createElement('option');
+                    option.value = client.id;
+                    option.textContent = `${client.firstName} ${client.lastName}`;
+                    clientSelect.appendChild(option);
+                });
+
+                // Заполняем список игрушек
+                const toySelect = document.getElementById('toyId');
+                toys.forEach(toy => {
+                    const option = document.createElement('option');
+                    option.value = toy.id;
+                    option.textContent = `${toy.name} (${toy.stockQuantity} шт.)`;
+                    toySelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                alert('Ошибка загрузки данных');
+            }
+        }
+
+        document.getElementById('createOrderForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const orderData = {
+                clientId: parseInt(document.getElementById('clientId').value),
+                toyId: parseInt(document.getElementById('toyId').value),
+                quantity: parseInt(document.getElementById('quantity').value)
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/api/orders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(orderData)
+                });
+
+                if (response.ok) {
+                    alert('Заказ успешно создан!');
+                    window.location.href = 'index.html';
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + error.error);
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+            }
+        });
+
+        loadData();</script>
+</body>
+</html>

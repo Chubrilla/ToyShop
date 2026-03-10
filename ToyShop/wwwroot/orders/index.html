@@ -1,0 +1,170 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин Игрушек - Управление заказами</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="../index.html" class="logo">
+                <i class="fas fa-store"></i> Магазин Игрушек
+            </a>
+            <div class="nav-links">
+                <a href="../toys/index.html"><i class="fas fa-robot"></i> Игрушки</a>
+                <a href="../clients/index.html"><i class="fas fa-users"></i> Клиенты</a>
+                <a href="index.html"><i class="fas fa-shopping-cart"></i> Заказы</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-shopping-cart"></i> Управление заказами</h1>
+            <a href="create.html" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Создать заказ
+            </a>
+        </div>
+
+        <!-- Таблица заказов -->
+        <div class="card">
+            <div class="table-container">
+                <table id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Клиент</th>
+                            <th>Игрушка</th>
+                            <th>Количество</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Данные будут загружены через JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>const API_URL = 'http://localhost:5000/api/orders';
+        let allClients = [];
+
+        async function loadData() {
+            try {
+                // Загружаем заказы и клиентов
+                const [orders, clients] = await Promise.all([
+                    fetch(API_URL).then(r => r.json()),
+                    fetch('http://localhost:5000/api/clients').then(r => r.json())
+                ]);
+
+                allClients = clients;
+                renderOrders(orders);
+
+            } catch (error) {
+                console.error('Ошибка загрузки данных:', error);
+                alert('Ошибка загрузки данных');
+            }
+        }
+
+        function renderOrders(orders) {
+            const tbody = document.querySelector('#ordersTable tbody');
+            tbody.innerHTML = '';
+
+            if (orders.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center">
+                            <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                            <p>Заказы не найдены</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            orders.forEach(order => {
+                const client = allClients.find(c => c.id === order.clientId);
+                const statusClass = getStatusClass(order.status);
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${order.id}</td>
+                    <td>${client ? `${client.firstName} ${client.lastName}` : 'ID: ' + order.clientId}</td>
+                    <td>ID: ${order.toyId}</td>
+                    <td>${order.quantity} шт.</td>
+                    <td>
+                        <span class="status-badge ${statusClass}">
+                            ${order.status}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <button onclick="changeStatus(${order.id})" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button onclick="deleteOrder(${order.id})" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'В ожидании сборки': return 'status-pending';
+                case 'Собран': return 'status-processing';
+                case 'Отправлен': return 'status-shipped';
+                case 'Доставлен': return 'status-delivered';
+                case 'Отменен': return 'status-cancelled';
+                default: return '';
+            }
+        }
+
+        async function changeStatus(orderId) {
+            const newStatus = prompt('Введите новый статус (В ожидании сборки, Собран, Отправлен, Доставлен, Отменен):');
+            if (newStatus) {
+                try {
+                    const response = await fetch(`${API_URL}/${orderId}/status`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: newStatus })
+                    });
+
+                    if (response.ok) {
+                        alert('Статус обновлен');
+                        loadData();
+                    } else {
+                        const error = await response.json();
+                        alert('Ошибка: ' + error.error);
+                    }
+                } catch (error) {
+                    console.error('Ошибка изменения статуса:', error);
+                    alert('Ошибка изменения статуса');
+                }
+            }
+        }
+
+        async function deleteOrder(id) {
+            if (confirm('Вы уверены, что хотите удалить этот заказ?')) {
+                try {
+                    await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                    alert('Заказ успешно удален');
+                    loadData();
+                } catch (error) {
+                    console.error('Ошибка удаления заказа:', error);
+                    alert('Ошибка удаления');
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadData);</script>
+</body>
+</html>

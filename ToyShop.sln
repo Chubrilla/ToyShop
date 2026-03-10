@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35707.178
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ToyShop", "ToyShop\ToyShop.csproj", "{9B3D1BBA-D1FF-4D19-8A76-5A702C4B32C0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ToyShop.UnitTest", "ToyShop.UnitTest\ToyShop.UnitTest.csproj", "{11858702-F7DE-477D-A2CC-09AEA4C24994}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9B3D1BBA-D1FF-4D19-8A76-5A702C4B32C0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9B3D1BBA-D1FF-4D19-8A76-5A702C4B32C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9B3D1BBA-D1FF-4D19-8A76-5A702C4B32C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9B3D1BBA-D1FF-4D19-8A76-5A702C4B32C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11858702-F7DE-477D-A2CC-09AEA4C24994}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11858702-F7DE-477D-A2CC-09AEA4C24994}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11858702-F7DE-477D-A2CC-09AEA4C24994}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11858702-F7DE-477D-A2CC-09AEA4C24994}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {D1ACEF62-06C6-4D18-95F1-892168158A77}
+	EndGlobalSection
+EndGlobal
